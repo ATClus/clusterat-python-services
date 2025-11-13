@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  document-processor:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: document-processor
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_NAME=document-processor
+      - DEBUG=false
+      - API_KEY=your-secret-api-key-here
+      - DPI_TARGET=600
+      - STORAGE_PATH=/tmp/documents
+      - TEMP_PATH=/tmp/documents_temp
+      - LOG_LEVEL=INFO
+      - CORS_ORIGINS=http://java-service:8080,http://localhost:3000
+    volumes:
+      - ./documents:/tmp/documents
+      - ./logs:/app/logs
+    networks:
+      - document-processing-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+networks:
+  document-processing-network:
+    driver: bridge
+
+volumes:
+  documents:
+  logs:
+
